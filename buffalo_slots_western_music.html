@@ -1,0 +1,372 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+#machine{background:#0a1a2e;border-radius:16px;border:3px solid #1a3a5e;padding:16px;max-width:660px;margin:0 auto;font-family:var(--font-sans)}
+.top-bar{background:#0d2240;border:2px solid #c8860a;border-radius:10px;text-align:center;padding:8px 0 5px;margin-bottom:12px;position:relative}
+.game-title{font-size:24px;font-weight:500;color:#FFD700;letter-spacing:5px}
+.game-sub{font-size:10px;color:#7aaacc;letter-spacing:3px}
+.music-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:#0a1a2e;border:1px solid #c8860a;color:#FFD700;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;font-family:var(--font-sans)}
+.music-btn:hover{background:#1a3a5e}
+.reels-outer{background:#081525;border:3px solid #1a3a5e;border-radius:10px;padding:10px;margin-bottom:10px;position:relative}
+.payline-display{display:flex;justify-content:space-between;margin-bottom:6px;padding:0 4px}
+.pl-badge{font-size:10px;color:#FFD700;background:#0d2240;border:1px solid #c8860a;border-radius:4px;padding:2px 6px}
+.reels-row{display:flex;gap:4px;justify-content:center}
+.reel-col{display:flex;flex-direction:column;align-items:center}
+.reel-label{font-size:9px;color:#3a6a9a;letter-spacing:1px;margin-bottom:3px}
+.reel-window{width:106px;height:318px;overflow:hidden;border:2px solid #1a3a6e;border-radius:6px;background:#050f1e;position:relative}
+.reel-window.win-glow{border-color:#FFD700}
+.reel-strip{display:flex;flex-direction:column;will-change:transform}
+.reel-cell{width:106px;height:106px;display:flex;align-items:center;justify-content:center;font-size:62px;line-height:1;flex-shrink:0;border-bottom:1px solid #0d2240}
+.paylines-overlay{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:5}
+.middle-line{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:2px;background:rgba(255,215,0,0.4)}
+.top-line{position:absolute;left:0;right:0;top:16.67%;height:2px;background:rgba(255,100,100,0.3)}
+.bot-line{position:absolute;left:0;right:0;top:83.33%;height:2px;background:rgba(100,200,100,0.3)}
+.info-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.info-box{background:#0d2240;border:1px solid #1a3a6e;border-radius:8px;padding:6px 4px;text-align:center}
+.info-box .lbl{font-size:9px;color:#4a7aaa;letter-spacing:1px;margin-bottom:1px}
+.info-box .val{font-size:15px;font-weight:500;color:#e8d8a0}
+.val.gold{color:#FFD700}.val.green{color:#5dca88}.val.red{color:#e05050}.val.cyan{color:#4ad8ff}
+.msg-bar{text-align:center;font-size:14px;font-weight:500;min-height:26px;margin-bottom:10px;color:#7aaacc;letter-spacing:1px}
+.msg-bar.win{color:#FFD700}.msg-bar.big{color:#FFD700;animation:jf 0.4s infinite alternate}.msg-bar.free{color:#4ad8ff;animation:jf2 0.4s infinite alternate}
+@keyframes jf{from{color:#FFD700}to{color:#FF6600}}
+@keyframes jf2{from{color:#4ad8ff}to{color:#00ffaa}}
+.controls{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.btn{background:#0d2240;border:1px solid #2a5a8a;color:#e8d8a0;border-radius:8px;padding:7px 12px;font-size:12px;cursor:pointer;font-family:var(--font-sans);transition:background 0.12s;user-select:none}
+.btn:hover{background:#1a3a5e}.btn:active{transform:scale(0.97)}.btn:disabled{opacity:0.35;cursor:not-allowed;transform:none}
+.spin-btn{background:#8B0000;border:2px solid #FFD700;color:#FFD700;font-size:15px;font-weight:500;padding:9px 28px;border-radius:10px;letter-spacing:2px}
+.spin-btn:hover{background:#aa0000}.spin-btn:disabled{background:#2a0000;border-color:#4a3000;color:#5a4000}
+.free-spin-btn{background:#0a2a4a;border:2px solid #4ad8ff;color:#4ad8ff;font-size:15px;font-weight:500;padding:9px 22px;border-radius:10px;letter-spacing:1px}
+.free-spin-btn:hover{background:#1a3a6a}
+.bet-display{background:#050f1e;border:1px solid #2a5a8a;border-radius:8px;padding:7px 14px;font-size:14px;color:#FFD700;font-weight:500;min-width:80px;text-align:center}
+.paytable{background:#050f1e;border:1px solid #1a3a6e;border-radius:8px;padding:8px 10px}
+.pt-title{text-align:center;font-size:10px;color:#4a7aaa;letter-spacing:2px;margin-bottom:5px}
+.pt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px}
+.pt-row{display:flex;justify-content:space-between;align-items:center;font-size:11px}
+.pt-sym{color:#e8d8a0}.pt-pay{color:#FFD700;font-weight:500}
+.free-banner{background:#0a2a4a;border:2px solid #4ad8ff;border-radius:8px;padding:6px;text-align:center;margin-bottom:10px;display:none}
+.free-banner.active{display:block}
+.free-banner-text{color:#4ad8ff;font-size:13px;font-weight:500}
+</style>
+
+<h2 class="sr-only">Buffalo-themed 5-reel slot machine with western music, entertainment only</h2>
+
+<div id="machine">
+  <div class="top-bar">
+    <div class="game-title">🦬 BUFFALO WILDS 🦬</div>
+    <div class="game-sub">ENTERTAINMENT ONLY · NO REAL MONEY</div>
+    <button class="music-btn" id="music-btn" onclick="toggleMusic()">🎵 MUSIC ON</button>
+  </div>
+
+  <div class="free-banner" id="free-banner">
+    <div class="free-banner-text" id="free-banner-text">🌟 FREE SPINS — 10 remaining · 2× multiplier 🌟</div>
+  </div>
+
+  <div class="reels-outer">
+    <div class="paylines-overlay">
+      <div class="top-line"></div>
+      <div class="middle-line"></div>
+      <div class="bot-line"></div>
+    </div>
+    <div class="payline-display">
+      <span class="pl-badge" style="color:#ff8888">— TOP LINE</span>
+      <span class="pl-badge">— MID LINE</span>
+      <span class="pl-badge" style="color:#88ff88">— BOT LINE</span>
+    </div>
+    <div class="reels-row" id="reels-row"></div>
+  </div>
+
+  <div class="info-row">
+    <div class="info-box"><div class="lbl">BET</div><div class="val" id="v-bet">5</div></div>
+    <div class="info-box"><div class="lbl">LINES</div><div class="val cyan">3</div></div>
+    <div class="info-box"><div class="lbl">WON</div><div class="val green" id="v-won">—</div></div>
+    <div class="info-box"><div class="lbl">NET</div><div class="val" id="v-net">—</div></div>
+    <div class="info-box"><div class="lbl">BALANCE</div><div class="val gold" id="v-bal">1,000</div></div>
+  </div>
+
+  <div class="msg-bar" id="msg">3 coins anywhere = 10 Free Spins with 2× multiplier!</div>
+
+  <div class="controls">
+    <button class="btn" onclick="chBet(-1)">− BET</button>
+    <div class="bet-display" id="bet-disp">BET: 5</div>
+    <button class="btn" onclick="chBet(1)">+ BET</button>
+    <button class="btn spin-btn" id="spin-btn" onclick="doSpin()">SPIN</button>
+    <button class="btn free-spin-btn" id="free-btn" onclick="doFreeSpin()" style="display:none">FREE SPIN</button>
+    <button class="btn" onclick="chBet(-99)">MIN</button>
+    <button class="btn" onclick="chBet(99)">MAX</button>
+  </div>
+
+  <div class="paytable">
+    <div class="pt-title">─── PAYTABLE (per line · ×bet) ───</div>
+    <div class="pt-grid">
+      <div class="pt-row"><span class="pt-sym">🦬🦬🦬🦬🦬</span><span class="pt-pay">×300</span></div>
+      <div class="pt-row"><span class="pt-sym">🦬🦬🦬🦬</span><span class="pt-pay">×80</span></div>
+      <div class="pt-row"><span class="pt-sym">🦬🦬🦬</span><span class="pt-pay">×20</span></div>
+      <div class="pt-row"><span class="pt-sym">🐺🐺🐺🐺🐺</span><span class="pt-pay">×150</span></div>
+      <div class="pt-row"><span class="pt-sym">🐺🐺🐺🐺</span><span class="pt-pay">×40</span></div>
+      <div class="pt-row"><span class="pt-sym">🐺🐺🐺</span><span class="pt-pay">×12</span></div>
+      <div class="pt-row"><span class="pt-sym">🦅🦅🦅🦅🦅</span><span class="pt-pay">×100</span></div>
+      <div class="pt-row"><span class="pt-sym">🦅🦅🦅🦅</span><span class="pt-pay">×30</span></div>
+      <div class="pt-row"><span class="pt-sym">🦅🦅🦅</span><span class="pt-pay">×8</span></div>
+      <div class="pt-row"><span class="pt-sym">🦁🦁🦁🦁🦁</span><span class="pt-pay">×80</span></div>
+      <div class="pt-row"><span class="pt-sym">🦁🦁🦁🦁</span><span class="pt-pay">×20</span></div>
+      <div class="pt-row"><span class="pt-sym">🦁🦁🦁</span><span class="pt-pay">×6</span></div>
+      <div class="pt-row"><span class="pt-sym">K K K+</span><span class="pt-pay">×4</span></div>
+      <div class="pt-row"><span class="pt-sym">Q Q Q+</span><span class="pt-pay">×3</span></div>
+      <div class="pt-row"><span class="pt-sym" style="color:#4ad8ff">🪙🪙🪙 scatter</span><span class="pt-pay" style="color:#4ad8ff">FREE×10</span></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<script>
+const SYMS=['🦬','🦬','🦬','🐺','🐺','🐺','🐺','🦅','🦅','🦅','🦅','🦁','🦁','🦁','🦁','🦁','🎴','🎴','🎴','🎴','🎴','🎴','🎴','🎴','🎴','🎴','🎴','🎴','🪙'];
+const PAYOUTS={'🦬':[0,0,20,80,300],'🐺':[0,0,12,40,150],'🦅':[0,0,8,30,100],'🦁':[0,0,6,20,80],'🎴':[0,0,4,10,25]};
+const CELL_H=106, NUM_REELS=5, ROWS=3;
+let bankroll=1000,bet=5,spinning=false,freeSpins=0,freeMulti=1,inFree=false;
+const strips=[],symArrays=[];
+
+let musicOn=false, bgLoop=null, Ctx=null;
+
+function initAudio(){
+  if(Ctx) return;
+  Tone.start();
+  Ctx=true;
+
+  const reverb=new Tone.Reverb({decay:1.2,wet:0.18}).toDestination();
+  const dist=new Tone.Distortion(0.08).connect(reverb);
+
+  const banjo=new Tone.PluckSynth({attackNoise:2,dampening:3800,resonance:0.94}).connect(dist);
+  const bass=new Tone.Synth({oscillator:{type:'triangle'},envelope:{attack:0.02,decay:0.3,sustain:0.1,release:0.4}}).connect(reverb);
+  bass.volume.value=-10;
+  const kick=new Tone.MembraneSynth({pitchDecay:0.05,octaves:6}).connect(reverb);
+  kick.volume.value=-6;
+  const snare=new Tone.NoiseSynth({noise:{type:'white'},envelope:{attack:0.001,decay:0.12,sustain:0,release:0.05}}).connect(reverb);
+  snare.volume.value=-14;
+
+  const mel=[
+    ['E4',0],['E4',0.25],['G4',0.5],['E4',0.75],
+    ['A4',1],['A4',1.25],['B4',1.5],['A4',1.75],
+    ['G4',2],['E4',2.25],['G4',2.5],['A4',2.75],
+    ['E4',3],['D4',3.25],['E4',3.5],['E4',3.75],
+    ['C4',4],['C4',4.25],['E4',4.5],['C4',4.75],
+    ['F4',5],['G4',5.25],['A4',5.5],['G4',5.75],
+    ['E4',6],['G4',6.25],['A4',6.5],['B4',6.75],
+    ['A4',7],['G4',7.25],['E4',7.5],['E4',7.75],
+  ];
+  const bassLine=[
+    ['E2',0],['E2',1],['A2',2],['A2',3],
+    ['C3',4],['C3',5],['E2',6],['E2',7],
+  ];
+
+  const bpm=108;
+  const beatLen=60/bpm;
+
+  bgLoop=new Tone.Loop(time=>{
+    const now=Tone.now();
+    mel.forEach(([note,beat])=>{
+      banjo.triggerAttackRelease(note,'8n',now+beat*beatLen);
+    });
+    bassLine.forEach(([note,beat])=>{
+      bass.triggerAttackRelease(note,'4n',now+beat*beatLen);
+    });
+    for(let b=0;b<8;b++){
+      kick.triggerAttackRelease('C1','8n',now+b*beatLen);
+      if(b%2===1) snare.triggerAttackRelease('8n',now+b*beatLen+beatLen*0.5);
+    }
+  }, 8*beatLen);
+}
+
+function toggleMusic(){
+  const btn=document.getElementById('music-btn');
+  if(!musicOn){
+    initAudio();
+    Tone.getTransport().start();
+    bgLoop.start(0);
+    musicOn=true;
+    btn.textContent='🔇 MUSIC OFF';
+  } else {
+    bgLoop.stop();
+    Tone.getTransport().stop();
+    musicOn=false;
+    btn.textContent='🎵 MUSIC ON';
+  }
+}
+
+function playSpinSound(){
+  if(!Ctx) return;
+  const synth=new Tone.Synth({oscillator:{type:'sawtooth'},envelope:{attack:0.01,decay:0.1,sustain:0.05,release:0.2}}).toDestination();
+  synth.volume.value=-20;
+  synth.triggerAttackRelease('G3','16n');
+}
+
+function playWinSound(big){
+  if(!Ctx) return;
+  const synth=new Tone.PolySynth(Tone.Synth).toDestination();
+  synth.volume.value=-10;
+  const now=Tone.now();
+  if(big){
+    ['E4','G4','B4','E5'].forEach((n,i)=>synth.triggerAttackRelease(n,'8n',now+i*0.12));
+    setTimeout(()=>['E4','G4','B4','E5'].forEach((n,i)=>synth.triggerAttackRelease(n,'8n',Tone.now()+i*0.1)),600);
+  } else {
+    ['E4','G4','B4'].forEach((n,i)=>synth.triggerAttackRelease(n,'8n',now+i*0.1));
+  }
+}
+
+function playFreeSpinSound(){
+  if(!Ctx) return;
+  const synth=new Tone.PolySynth(Tone.Synth).toDestination();
+  synth.volume.value=-8;
+  const now=Tone.now();
+  ['C4','E4','G4','C5','E5','G5'].forEach((n,i)=>synth.triggerAttackRelease(n,'4n',now+i*0.15));
+}
+
+function rnd(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+function buildStrip(el,isFS){
+  el.innerHTML='';
+  const pool=isFS?['🦬','🦬','🦬','🦬','🐺','🐺','🐺','🦅','🦅','🦅','🦁','🦁','🦁','🎴','🎴','🎴','🪙']:SYMS;
+  const syms=Array.from({length:40},()=>rnd(pool));
+  syms.forEach(s=>{const c=document.createElement('div');c.className='reel-cell';c.textContent=s;el.appendChild(c);});
+  return syms;
+}
+
+function initMachine(){
+  const row=document.getElementById('reels-row');
+  row.innerHTML='';
+  for(let i=0;i<NUM_REELS;i++){
+    const col=document.createElement('div');col.className='reel-col';
+    col.innerHTML=`<div class="reel-label">REEL ${i+1}</div>`;
+    const win=document.createElement('div');win.className='reel-window';win.id='w'+i;
+    const strip=document.createElement('div');strip.className='reel-strip';strip.id='s'+i;
+    win.appendChild(strip);col.appendChild(win);row.appendChild(col);
+    strips[i]=strip;symArrays[i]=buildStrip(strip,false);
+  }
+}
+
+function spinReel(idx,target,delay,duration,onDone){
+  const strip=strips[idx];
+  const totalH=symArrays[idx].length*CELL_H;
+  let currentY=0,elapsed=0,lastTs=null,stopping=false,stopY=null;
+  setTimeout(()=>{
+    function frame(ts){
+      if(!lastTs)lastTs=ts;
+      const dt=ts-lastTs;lastTs=ts;elapsed+=dt;
+      if(!stopping&&elapsed>=duration){
+        stopping=true;
+        let ti=symArrays[idx].indexOf(target);if(ti<0)ti=0;
+        stopY=-(ti*CELL_H);
+        const extra=Math.round((currentY-stopY)/totalH)*totalH;
+        stopY+=extra;if(stopY>currentY)stopY-=totalH;stopY-=totalH;
+      }
+      if(stopping){
+        const rem=stopY-currentY;currentY+=rem*0.17;
+        if(Math.abs(rem)<1){
+          currentY=stopY;strip.style.transform=`translateY(${currentY%-totalH}px)`;onDone();return;
+        }
+      } else {currentY-=28*(dt/16);}
+      strip.style.transform=`translateY(${((currentY%-totalH)-totalH)%-totalH}px)`;
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  },delay);
+}
+
+function getVisibleSyms(ri){
+  const strip=strips[ri];
+  const m=strip.style.transform.match(/translateY\((-?[\d.]+)px\)/);
+  let y=m?parseFloat(m[1]):0;
+  const totalH=symArrays[ri].length*CELL_H;
+  y=((y%totalH)+totalH)%totalH;
+  const top=Math.round(y/CELL_H)%symArrays[ri].length;
+  return Array.from({length:ROWS},(_,r)=>symArrays[ri][(top+r)%symArrays[ri].length]);
+}
+
+function evalGrid(grid){
+  let totalWin=0;
+  const lineResults=[];
+  [1,0,2].forEach(row=>{
+    const line=grid.map(col=>col[row]);
+    const first=line[0];
+    if(!PAYOUTS[first])return;
+    let count=1;
+    for(let i=1;i<line.length;i++){if(line[i]===first)count++;else break;}
+    const mult=PAYOUTS[first][count]||0;
+    if(mult>0){totalWin+=mult*bet*freeMulti;lineResults.push({row,sym:first,count,mult});}
+  });
+  return{totalWin:Math.round(totalWin),lineResults};
+}
+
+function countScatters(grid){let c=0;for(let col of grid)for(let s of col)if(s==='🪙')c++;return c;}
+function fmt(n){return Math.round(n).toLocaleString();}
+function chBet(d){if(inFree)return;bet=Math.min(10,Math.max(1,bet+d));document.getElementById('bet-disp').textContent='BET: '+bet;document.getElementById('v-bet').textContent=bet;}
+function doSpin(){_spin(false);}
+function doFreeSpin(){_spin(true);}
+
+function _spin(isFS){
+  if(spinning)return;
+  const totalBet=isFS?0:bet*3;
+  if(!isFS&&bankroll<totalBet){setMsg('Not enough coins!','');return;}
+  spinning=true;
+  playSpinSound();
+  document.getElementById('spin-btn').disabled=true;
+  document.getElementById('free-btn').style.display='none';
+  if(!isFS){bankroll-=totalBet;document.getElementById('v-bal').textContent=fmt(bankroll);}
+  document.getElementById('v-won').textContent='—';document.getElementById('v-won').className='val green';
+  document.getElementById('v-net').textContent='—';document.getElementById('v-net').className='val';
+  for(let i=0;i<NUM_REELS;i++){document.getElementById('w'+i).classList.remove('win-glow');symArrays[i]=buildStrip(strips[i],isFS);}
+  setMsg('Spinning...','');
+  const pool=isFS?['🦬','🦬','🦬','🐺','🦅','🦁','🎴']:SYMS;
+  const targets=Array.from({length:NUM_REELS},()=>rnd(pool));
+  let done=0;
+  [1100,1400,1700,2000,2300].forEach((dur,i)=>{
+    spinReel(i,targets[i],i*80,dur,()=>{if(++done===NUM_REELS)finalize(isFS);});
+  });
+}
+
+function finalize(isFS){
+  const grid=[];for(let i=0;i<NUM_REELS;i++)grid.push(getVisibleSyms(i));
+  const scatters=countScatters(grid);
+  const{totalWin,lineResults}=evalGrid(grid);
+  if(scatters>=3&&!inFree){
+    freeSpins=10;freeMulti=2;inFree=true;
+    bankroll+=totalWin;
+    document.getElementById('v-bal').textContent=fmt(bankroll);
+    document.getElementById('v-won').textContent='🪙×'+scatters;
+    setMsg('🪙 '+scatters+' COINS! 10 FREE SPINS · 2× multiplier!','free');
+    playFreeSpinSound();
+    showFreeBanner();spinning=false;
+    document.getElementById('spin-btn').disabled=false;
+    document.getElementById('free-btn').style.display='inline-block';
+    return;
+  }
+  if(isFS)freeSpins--;
+  bankroll+=totalWin;
+  const net=isFS?totalWin:totalWin-(bet*3);
+  let msg='',cls='';
+  if(totalWin>0){
+    const best=lineResults.sort((a,b)=>b.mult-a.mult)[0];
+    msg=(isFS?'[FREE×'+freeMulti+'] ':'')+best.sym.repeat(best.count)+' · +'+fmt(totalWin)+' coins!';
+    cls=totalWin>=bet*10?'big':'win';
+    for(let i=0;i<NUM_REELS;i++)document.getElementById('w'+i).classList.add('win-glow');
+    playWinSound(totalWin>=bet*10);
+  } else {
+    msg=isFS?'[FREE SPIN] No win':'No win · Try again!';cls='';
+  }
+  setMsg(msg,cls);
+  document.getElementById('v-won').textContent=totalWin>0?'+'+fmt(totalWin):'0';
+  document.getElementById('v-net').textContent=(net>=0?'+':'')+fmt(net);
+  document.getElementById('v-net').className='val '+(net>=0?'green':'red');
+  document.getElementById('v-bal').textContent=fmt(bankroll);
+  if(isFS&&freeSpins>0){updateFreeBanner();document.getElementById('free-btn').style.display='inline-block';}
+  else if(isFS&&freeSpins<=0){endFreeSpins();}
+  else{document.getElementById('spin-btn').disabled=false;}
+  spinning=false;
+}
+
+function showFreeBanner(){document.getElementById('free-banner').classList.add('active');updateFreeBanner();}
+function updateFreeBanner(){document.getElementById('free-banner-text').textContent='🌟 FREE SPINS — '+freeSpins+' remaining · 2× multiplier 🌟';}
+function endFreeSpins(){inFree=false;freeMulti=1;document.getElementById('free-banner').classList.remove('active');document.getElementById('free-btn').style.display='none';document.getElementById('spin-btn').disabled=false;setMsg('Free spins over! Good luck!','win');}
+function setMsg(t,c){const el=document.getElementById('msg');el.textContent=t;el.className='msg-bar '+(c||'');}
+
+initMachine();
+</script>
